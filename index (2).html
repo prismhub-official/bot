@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MC Bot Panel</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--head:#fff;--bd:#d0d7de;--tx:#1f2328;--mut:#656d76;--acc:#0969da;--ok:#1a7f37;--bad:#cf222e;--btn:#f3f4f6;--warn:#9a6700;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--card:#161b22;--head:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--btn:#21262d;--warn:#d29922}}
+:root[data-theme="dark"]{--bg:#0d1117;--card:#161b22;--head:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--btn:#21262d;--warn:#d29922}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+header{padding:10px 12px;background:var(--head);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:16px;flex:1}h3{margin:0 0 6px;font-size:13px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--bd);color:var(--mut)}.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}
+#bots{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.chip{padding:4px 10px;border-radius:14px;background:var(--btn);border:1px solid var(--bd);cursor:pointer;font-size:13px;white-space:nowrap}.chip.sel{border-color:var(--acc);color:var(--acc)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--bad)}.on .dot,.dot.on{background:var(--ok)}
+main{padding:10px 12px;max-width:760px;margin:0 auto}section{display:none}section.show{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.k{color:var(--mut)}.hide{display:none!important}
+.bar{height:8px;border-radius:4px;background:var(--btn);overflow:hidden;margin:2px 0 6px}.bar i{display:block;height:100%;background:var(--ok)}.bar.f i{background:var(--warn)}
+button,.btn{padding:7px 11px;border-radius:6px;border:1px solid var(--bd);background:var(--btn);color:var(--tx);font-size:13px;cursor:pointer}
+button.p{background:var(--ok);border-color:var(--ok);color:#fff}button.d{background:var(--bad);border-color:var(--bad);color:#fff}button.s{padding:3px 8px;font-size:12px}
+.q{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+input.t,select{width:100%;padding:9px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+#cmd{flex:1;min-width:0}
+.seg{display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;flex:1}.seg button.on{background:var(--acc);color:#fff}
+#log{height:52vh;overflow:auto;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+.ts{color:var(--mut)}.e{color:var(--bad)}.g{color:var(--ok)}.w{color:var(--warn)}
+.li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)}.li span{word-break:break-word;min-width:0}
+.cmdr{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer}.cmdr b{font:12px ui-monospace,monospace;color:var(--acc);min-width:46%}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--head);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 2px;font-size:12px;color:var(--mut)}nav button.on{color:var(--acc);font-weight:600}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}#modal.show{display:flex}
+#mbox{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;width:100%;max-width:380px}
+#toast{position:fixed;left:12px;right:12px;bottom:76px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;z-index:15;display:none;white-space:pre-wrap;max-height:40vh;overflow:auto;font:12px ui-monospace,monospace}
+.ban{border-color:var(--warn);color:var(--warn)}
+</style></head><body>
+<header><div class="row"><h1>MC Bot Panel</h1><span class="pill" id="st">...</span><button class="s" id="theme">Theme</button></div><div id="bots"></div></header>
+<main>
+<section id="t-dash" class="show">
+<div class="card ban hide" id="demo">Demo mode: simulated bots. Open Settings to connect your real bot.</div>
+<div class="card"><h3>Fleet</h3><div class="grid" id="fleet"></div></div>
+<div class="card"><h3 id="selh">Selected bot</h3><div id="barh"></div><div class="grid" id="info"></div></div>
+<div class="card"><h3>Bots (tick to select)</h3><div id="dellist"></div>
+<div class="q" style="margin-top:8px"><button class="s" id="b-call">Connect all</button><button class="s" id="b-dall">Disconnect all</button><button class="s d" id="b-del">Delete ticked</button></div></div>
+</section>
+<section id="t-ctrl">
+<div class="card"><h3>Run on</h3><div class="seg" id="tgt"><button data-v="this" class="on">This bot</button><button data-v="ticked">Ticked</button><button data-v="all">All bots</button></div></div>
+<div class="card" id="quick"></div>
+<div class="card"><div class="row"><input class="t" id="cmd" list="cl" placeholder="command, e.g. say hello" autocomplete="off" autocapitalize="off" autocorrect="off"><button class="p" id="send">Send</button></div><datalist id="cl"></datalist><div class="q" id="hist" style="margin-top:8px"></div></div>
+</section>
+<section id="t-cfg"><div id="cfg"></div></section>
+<section id="t-log">
+<div class="card"><div class="row"><input class="t" id="lq" placeholder="search log" style="flex:1"><label><input type="checkbox" id="viewall"> all bots</label></div>
+<div class="q" id="lf" style="margin-top:8px"></div><div id="log"></div></div>
+</section>
+<section id="t-cmds"><div class="card"><input class="t" id="cq" placeholder="search commands"><div id="cref" style="margin-top:6px"></div></div></section>
+<section id="t-set">
+<div class="card"><h3>Connect to your bot</h3><p class="k">In Termux run <b>web on</b>. Address is usually http://127.0.0.1:8080, token is in the link it prints.</p>
+<input class="t" id="base" placeholder="http://127.0.0.1:8080" autocapitalize="off" autocorrect="off"><div style="height:6px"></div><input class="t" id="tok" placeholder="token" autocapitalize="off" autocorrect="off">
+<div class="q" style="margin-top:8px"><button class="p" id="save">Save and connect</button><button id="demob">Demo mode</button><button id="forget">Forget</button></div></div>
+<div class="card"><h3>About</h3><p class="k">Live mode talks to the bot on your phone through its web page API. Demo mode uses simulated bots so you can try every button.</p></div>
+</section>
+</main>
+<nav id="tabs"></nav>
+<div id="modal"><div id="mbox"><h3 id="mt"></h3><p class="k" id="mp"></p><input class="t" id="mi" autocapitalize="off" autocorrect="off"><div class="q" style="margin-top:10px"><button class="p" id="mok">OK</button><button id="mno">Cancel</button></div></div></div>
+<div id="toast"></div>
+<script>
+var H=new URLSearchParams(location.hash.replace(/^#/,''));
+function sv(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''}
+var T=H.get('t')||new URLSearchParams(location.search).get('t')||sv('mcT');
+var BASE=H.get('u')||sv('mcU')||(location.hostname.indexOf('github.io')>=0?'http://127.0.0.1:8080':'');
+if(H.get('t')){sv('mcT',T);if(H.get('u'))sv('mcU',BASE);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+var DEMO=!T||sv('mcDemo')==='1',sel='',ticked={},target='this',tab='dash',lastS=null,lf='all',hist=[];
+try{hist=JSON.parse(sv('mcH')||'[]')}catch(e){}
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function fmt(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+('0'+m).slice(-2)+':'+('0'+x).slice(-2)}
+function toast(t){var b=$('toast');b.textContent=t;b.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){b.style.display='none'},4000)}
+/* ---- demo simulator ---- */
+function mk(n,h,on){return{name:n,username:n,host:h,port:25565,online:on,t0:Date.now(),total:0,hp:20,food:18,pos:[120,64,-48],following:'',viewerUrl:'',flags:{spam:0,loop:0,afk:1,eat:1,attack:0},stats:{joins:1,drops:0,kicks:0,lastKick:'',sent:0,recv:0},cfg:{spamMessages:['ImXial is the best'],spamDelay:3000,spamDelayMax:0,randomSuffix:true,stagger:true,loopCommands:['/help'],cmdDelay:10000,joinCommands:['/afk'],macros:{raid:['say hi','spam start 5']},triggers:[{match:'!ip',reply:'ip is {player}'}],schedules:[{every:10,text:'/list'}]}}}
+var D={bots:[mk('Official','Swiftsmp.net',true),mk('Fur1','fursmp.xyz',true),mk('Fur2','fursmp.xyz',false)],logs:[],active:'Official'};
+function dlog(n,x){D.logs.push({t:new Date().toTimeString().slice(0,8),name:n,text:x});if(D.logs.length>200)D.logs.shift()}
+dlog('Official','Spawned as Official');dlog('Fur1','Spawned as Fur1');dlog(null,'Demo mode: nothing here touches a real server');
+setInterval(function(){D.bots.forEach(function(b){if(!b.online)return;b.hp=Math.max(6,Math.min(20,b.hp+Math.round(Math.random()*2-1)));b.food=Math.max(8,Math.min(20,b.food+(Math.random()<.3?-1:0)));b.pos[0]+=Math.round(Math.random()*2-1);b.stats.recv+=Math.random()<.4?1:0;if(Math.random()<.15)dlog(b.name,'<Steve> hello there')})},3000);
+function dstate(v){var bs=D.bots.map(function(b){var o=JSON.parse(JSON.stringify(b));o.uptime=b.online?Date.now()-b.t0:0;o.total=b.total+o.uptime;o.hp=b.online?b.hp:null;o.food=b.online?b.food:null;o.viewerUrl=b.viewerUrl;return o});
+var s=D.bots.filter(function(b){return b.name===sel})[0]||D.bots[0];return{selected:s?s.name:'',bots:bs,logs:D.logs.filter(function(e){return v==='all'||!e.name||(s&&e.name===s.name)}).slice(-80)}}
+function dexec(bn,line){var a=line.trim().split(/\s+/),c=a[0].toLowerCase(),b=D.bots.filter(function(x){return x.name===bn})[0]||D.bots[0],g=function(x){return D.bots.filter(function(y){return y.name===x})[0]};
+if(c==='all'){return D.bots.filter(function(x){return x.online}).map(function(x){return x.name+': '+dexec(x.name,a.slice(1).join(' '))}).join('\n')||'no bots online'}
+if(c==='bots')return D.bots.map(function(x){return(x===b?'* ':'  ')+x.name+(x.online?' (online)':' (offline)')}).join('\n');
+if(c==='connect'){var t=a[1]==='all'?D.bots.filter(function(x){return!x.online}):[g(a[1])||b];t.forEach(function(x){x.online=true;x.t0=Date.now();x.stats.joins++;dlog(x.name,'Spawned as '+x.username)});return 'Connecting '+t.length+' bot(s)'}
+if(c==='disconnect'){b.total+=Date.now()-b.t0;b.online=false;b.stats.drops++;dlog(b.name,'Disconnected');return 'Disconnected '+b.name}
+if(c==='remove'){var r=g(a[1]);if(!r)return 'No bot named "'+a[1]+'"';D.bots.splice(D.bots.indexOf(r),1);if(!D.bots.length)D.bots.push(mk('main','localhost',false));return 'Removed 1 bot(s)'}
+if(c==='add'){if(a.length<4)return 'Usage: add <name> <host> <username>';D.bots.push(mk(a[1],a[2],true));return 'Added '+a[1]+' and connecting'}
+if(c==='clone'){var n=Math.min(+a[2]||0,20);for(var i=1;i<=n;i++)D.bots.push(mk(a[1]+i,b.host,true));return 'Created '+n+' bots, joining 10-20s apart'}
+if(c==='joindelay')return 'Join gap: '+(a[1]||10)+'-'+(a[2]||a[1]||20)+'s between bots';
+if(c==='view'){if(a[1]==='off'){b.viewerUrl='';return 'Screen viewer stopped'}b.viewerUrl='http://127.0.0.1:900'+(D.bots.indexOf(b));return 'Screen for '+b.name+': '+b.viewerUrl+' (demo link, not real)'}
+if(!b.online&&c!=='spam'&&c!=='stats')return b.name+' is not connected';
+if(c==='status')return 'HP '+b.hp+' Food '+b.food+' Pos '+b.pos.join(' ');
+if(c==='stats')return b.name+'\nJoins '+b.stats.joins+'  Drops '+b.stats.drops+'  Sent '+b.stats.sent+'  Recv '+b.stats.recv;
+if(c==='say'||c==='cmd'){b.stats.sent++;dlog(b.name,'> '+a.slice(1).join(' '));return 'ok'}
+if(c==='spam'){var s=a[1];if(s==='start'){b.flags.spam=1;return 'Spam started'}if(s==='stop'){b.flags.spam=0;return 'Spam stopped'}if(s==='add'){b.cfg.spamMessages.push(a.slice(2).join(' '));return 'Added'}if(s==='remove'){b.cfg.spamMessages.splice(+a[2]-1,1);return 'Removed'}if(s==='msg'){b.cfg.spamMessages=[a.slice(2).join(' ')];return 'Spam message set'}return 'Done'}
+if(c==='afk'||c==='eat'||c==='attack'){b.flags[c]=a[1]==='off'?0:1;return c+' '+(a[1]||'on')}
+if(c==='follow'){b.following=a[1]||'';return 'Following '+a[1]}if(c==='stop'){b.following='';return 'Stopped moving'}
+if(c==='cmdloop'||c==='onjoin'||c==='trigger'||c==='schedule'||c==='macro'){var k={cmdloop:'loopCommands',onjoin:'joinCommands',trigger:'triggers',schedule:'schedules'}[c];
+if(a[1]==='remove'){if(k)b.cfg[k].splice(+a[2]-1,1);else delete b.cfg.macros[a[2]];return 'Removed'}
+if(a[1]==='add'){var v=a.slice(2).join(' ');if(c==='cmdloop'||c==='onjoin')b.cfg[k].push(v);else if(c==='trigger'){var p=v.split('|');b.cfg.triggers.push({match:p[0].trim(),reply:(p[1]||'').trim()})}else if(c==='schedule')b.cfg.schedules.push({every:+a[2],text:a.slice(3).join(' ')});else b.cfg.macros[a[2]]=a.slice(3).join(' ').split(';');return 'Added'}return 'Done'}
+return 'ok (demo)'}
+/* ---- live api ---- */
+function api(p,o){var u=BASE+p+(p.indexOf('?')>=0?'&':'?')+'t='+encodeURIComponent(T);return fetch(u,o).then(function(r){if(!r.ok){var e=new Error(r.status===401?'Bad or missing token. Open Settings and paste it.':'Error '+r.status);e.conn=1;throw e}return r.json()},function(){var e=new Error('Cannot reach the bot at '+(BASE||'this site')+'. Is it running with web on? Allow local network access if asked.');e.conn=1;throw e})}
+function exec(bn,line){if(DEMO)return Promise.resolve(dexec(bn,line));return api('/api/cmd',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bot:bn,line:line})}).then(function(r){return(r.out||[]).join('\n')})}
+function ask(title,hint,def,cb){$('mt').textContent=title;$('mp').textContent=hint||'';$('mi').value=def||'';$('mi').classList.toggle('hide',hint===null);$('modal').classList.add('show');$('mi').focus();
+function done(v){$('modal').classList.remove('show');$('mok').onclick=$('mno').onclick=null;if(v!==null)cb(v)}$('mok').onclick=function(){done($('mi').value)};$('mno').onclick=function(){done(null)}}
+function run(line,glob){line=line.trim();if(!line)return;hist=[line].concat(hist.filter(function(x){return x!==line})).slice(0,8);sv('mcH',JSON.stringify(hist));
+var jobs=[];if(glob||target==='this')jobs.push([sel,line]);else if(target==='all')jobs.push([sel,/^connect/.test(line)?'connect all':'all '+line]);else Object.keys(ticked).filter(function(k){return ticked[k]}).forEach(function(k){jobs.push([k,line])});
+if(!jobs.length)return toast('Tick at least one bot on the Dashboard first.');var out=[];(function nx(){if(!jobs.length){toast(out.join('\n')||'ok');poll();drawHist();return}var j=jobs.shift();exec(j[0],j[1]).then(function(t){out.push((jobs.length||out.length?j[0]+': ':'')+(t||'ok'));nx()}).catch(function(e){toast(e.message)})})()}
+function runAsk(tpl,glob){var m=tpl.match(/\{([^}]*)\}/);if(!m)return run(tpl,glob);ask(m[1],'Fills {'+m[1]+'} in: '+tpl,'',function(v){if(v.trim())run(tpl.replace(m[0],v.trim()),glob)})}
+/* ---- ui data ---- */
+var Q=[['Bot',[['Status','status'],['Stats','stats'],['Connect','connect'],['Disconnect','disconnect'],['Reconnect','reconnect'],['Inventory','inv']]],
+['Move',[['Follow','follow {Player}'],['Come','come'],['Stop','stop'],['Jump','jump'],['Sneak on','sneak on'],['Sneak off','sneak off'],['Go to','goto {x y z}']]],
+['Chat',[['Say','say {Message}'],['Command','cmd {Command}']]],
+['Spam',[['Start x5','spam start 5'],['Start','spam start'],['Stop','spam stop'],['Set message','spam msg {Message}'],['Add message','spam add {Message}'],['Delay','spam delay {ms or min max}']]],
+['Auto',[['AFK on','afk on'],['AFK off','afk off'],['Eat on','eat on'],['Eat off','eat off'],['Attack on','attack on'],['Attack off','attack off']]],
+['Fleet',[['Connect all','connect all',1],['Add bot','add {name host username}',1],['Clone','clone {name count}',1],['Join delay','joindelay {min max seconds}',1],['Bots list','bots',1]]],
+['Screen',[['View on','view on'],['View off','view off']]]];
+var R=[['MOVE','follow <player> [dist]','Follow a player'],['MOVE','come','Walk to you'],['MOVE','goto <x y z>','Walk to coordinates'],['MOVE','stop','Stop moving'],['MOVE','look [player]','Look at a player'],['MOVE','jump','Jump once'],['MOVE','sneak on|off','Sneak'],
+['CHAT','say <text>','Send a chat message'],['CHAT','cmd <command>','Run a server command'],['CHAT','chat on|off','Show server chat in the log'],
+['ITEMS','inv','List inventory'],['ITEMS','equip <item> [slot]','Equip an item'],['ITEMS','drop <item|all> [n]','Drop items'],
+['SPAM','spam start [times]','Start (optionally N times)'],['SPAM','spam stop','Stop spam'],['SPAM','spam msg <text>','Set the only message'],['SPAM','spam add <text>','Add a message'],['SPAM','spam list','List messages'],['SPAM','spam remove <n>','Delete a message'],['SPAM','spam clear','Delete all messages'],['SPAM','spam delay <ms> [max]','Fixed or random delay'],['SPAM','spam suffix on|off','Random suffix'],['SPAM','spam stagger on|off','Random start wait'],
+['LOOP','cmdloop start|stop','Run the command loop'],['LOOP','cmdloop add <cmd>','Add a command'],['LOOP','cmdloop remove <n>','Delete a command'],['LOOP','cmdloop delay <ms>','Loop delay'],
+['AUTO','afk on|off','Anti-AFK moves'],['AUTO','eat on|off','Auto-eat'],['AUTO','attack on|off','Auto-attack mobs'],['AUTO','login <password>','Auto register/login password'],['AUTO','onjoin add <cmd>','Run after joining'],['AUTO','onjoin remove <n>','Delete an on-join command'],
+['PLAN','schedule add <min> <text>','Repeat a message'],['PLAN','schedule remove <n>','Delete a schedule'],['PLAN','trigger add <word> | <reply>','Auto-reply to chat'],['PLAN','trigger remove <n>','Delete a trigger'],['PLAN','macro add <name> <cmd>; <cmd>','Save a command sequence'],['PLAN','macro run <name>','Run a macro'],['PLAN','macro remove <name>','Delete a macro'],
+['BOTS','bots','List bots'],['BOTS','use <name>','Select a bot'],['BOTS','add <name> <host> <user>','Add and join a bot'],['BOTS','clone <name> <count>','Make copies'],['BOTS','remove <name|Prefix*>','Delete bots'],['BOTS','connect [name|all]','Join'],['BOTS','disconnect [name]','Leave'],['BOTS','all <command>','Run on every online bot'],['BOTS','joindelay <min> [max]','Seconds between joins'],['BOTS','set <key> <value>','Edit host, port, username, version...'],
+['INFO','status','HP, food, position'],['INFO','stats [all]','Uptime, joins, drops, messages'],['INFO','reconnect','Rejoin'],['VIEW','view on|off','See the bot\'s live 3D screen (needs prismarine-viewer)']];
+/* ---- rendering ---- */
+function cell(k,v){var d=el('div');d.appendChild(el('span','k',k+' '));d.appendChild(el('span','',v));return d}
+function onoff(v){return v?'ON':'off'}
+function bar(c,v){var b=el('div','bar '+c),i=el('i');i.style.width=Math.max(0,Math.min(100,v*5))+'%';b.appendChild(i);return b}
+function cur(){return lastS&&lastS.bots.filter(function(x){return x.name===sel})[0]}
+function cfgSec(title,items,rm,add,fmtI){var c=el('div','card'),h=el('div','row sp');h.appendChild(el('h3','',title));var ab=el('button','s','+ Add');ab.onclick=function(){runAsk(add)};h.appendChild(ab);c.appendChild(h);
+if(!items.length)c.appendChild(el('div','k','Nothing yet'));items.forEach(function(x,i){var r=el('div','li');r.appendChild(el('span','',fmtI?fmtI(x):x));var b=el('button','s d','Delete');b.onclick=function(){run(rm(i,x),1)};r.appendChild(b);c.appendChild(r)});return c}
+function drawCfg(b){var w=$('cfg');w.textContent='';if(!b||!b.cfg){w.appendChild(el('div','card k','No config available for this bot.'));return}var g=b.cfg;
+w.appendChild(cfgSec('Spam messages ('+(g.spamDelayMax?g.spamDelay+'-'+g.spamDelayMax:g.spamDelay)+' ms)',g.spamMessages,function(i){return'spam remove '+(i+1)},'spam add {Message}'));
+w.appendChild(cfgSec('Command loop',g.loopCommands,function(i){return'cmdloop remove '+(i+1)},'cmdloop add {Command}'));
+w.appendChild(cfgSec('Run on join',g.joinCommands,function(i){return'onjoin remove '+(i+1)},'onjoin add {Command}'));
+w.appendChild(cfgSec('Chat triggers',g.triggers,function(i){return'trigger remove '+(i+1)},'trigger add {keyword | reply}',function(t){return'"'+t.match+'" replies: '+t.reply}));
+w.appendChild(cfgSec('Schedules',g.schedules,function(i){return'schedule remove '+(i+1)},'schedule add {minutes text or /command}',function(s){return'every '+s.every+' min: '+s.text}));
+var mc=cfgSec('Macros',Object.keys(g.macros),function(i,k){return'macro remove '+k},'macro add {name cmd; cmd}',function(k){return k+': '+g.macros[k].join(' ; ')});
+mc.querySelectorAll('.li').forEach(function(r,i){var k=Object.keys(g.macros)[i],b=el('button','s p','Run');b.onclick=function(){run('macro run '+k,1)};r.insertBefore(b,r.lastChild)});w.appendChild(mc)}
+function render(s){lastS=s;sel=s.selected;$('st').textContent=DEMO?'demo':'live';$('st').className='pill '+(DEMO?'':'ok');$('demo').classList.toggle('hide',!DEMO);
+var ch=$('bots');ch.textContent='';s.bots.forEach(function(b){var c=el('div','chip'+(b.online?' on':'')+(b.name===sel?' sel':''));c.appendChild(el('span','dot'));c.appendChild(document.createTextNode(b.name));c.onclick=function(){sel=b.name;poll()};ch.appendChild(c)});
+var on=s.bots.filter(function(x){return x.online}).length,fl=$('fleet');fl.textContent='';var sum=function(f){return s.bots.reduce(function(a,x){return a+f(x)},0)};
+fl.appendChild(cell('Online',on+' / '+s.bots.length));fl.appendChild(cell('Total uptime',fmt(sum(function(x){return x.total}))));fl.appendChild(cell('Messages sent',String(sum(function(x){return x.stats.sent}))));fl.appendChild(cell('Received',String(sum(function(x){return x.stats.recv}))));fl.appendChild(cell('Joins / drops',sum(function(x){return x.stats.joins})+' / '+sum(function(x){return x.stats.drops})));fl.appendChild(cell('Kicks',String(sum(function(x){return x.stats.kicks}))));
+var b=cur(),i=$('info'),bh=$('barh');i.textContent='';bh.textContent='';$('selh').textContent=b?b.name+' ('+b.username+')':'No bot';
+if(b){if(b.online){bh.appendChild(el('span','k','HP '+b.hp));bh.appendChild(bar('',b.hp));bh.appendChild(el('span','k','Food '+b.food));bh.appendChild(bar('f',b.food))}
+i.appendChild(cell('Server',b.host+':'+b.port));i.appendChild(cell('State',b.online?'online '+fmt(b.uptime):'offline'));i.appendChild(cell('Position',b.pos?b.pos.join(' '):'-'));i.appendChild(cell('Following',b.following||'-'));i.appendChild(cell('Spam / loop',onoff(b.flags.spam)+' / '+onoff(b.flags.loop)));i.appendChild(cell('AFK / eat / atk',onoff(b.flags.afk)+' / '+onoff(b.flags.eat)+' / '+onoff(b.flags.attack)));i.appendChild(cell('Sent / recv',b.stats.sent+' / '+b.stats.recv));i.appendChild(cell('Kicks',String(b.stats.kicks)));
+if(b.viewerUrl){var vc=el('div');vc.style.gridColumn='1 / 3';var vb=document.createElement('a');vb.href=b.viewerUrl;vb.target='_blank';vb.className='btn';vb.textContent='Open screen \u2197';vc.appendChild(el('span','k','Screen '));vc.appendChild(vb);i.appendChild(vc)}
+if(b.stats.lastKick){var k=cell('Last kick',b.stats.lastKick);k.style.gridColumn='1 / 3';i.appendChild(k)}}
+var dl=$('dellist'),nm={};dl.textContent='';s.bots.forEach(function(x){nm[x.name]=1;var l=el('label','li'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!ticked[x.name];cb.onchange=function(){ticked[x.name]=cb.checked};var sp=el('span');sp.appendChild(cb);sp.appendChild(document.createTextNode(' '));sp.appendChild(el('span','dot'+(x.online?' on':'')));sp.appendChild(document.createTextNode(x.name+' ('+x.host+')'));l.appendChild(sp);dl.appendChild(l)});
+Object.keys(ticked).forEach(function(k){if(!nm[k])delete ticked[k]});drawCfg(b);drawLog(s)}
+function cls(t){return/Kicked|Error|Disconnected|failed/i.test(t)?'e':/Spawned|joined/i.test(t)?'g':/Dialog|login|register/i.test(t)?'w':''}
+function drawLog(s){var lg=$('log'),q=$('lq').value.toLowerCase(),stick=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-30;lg.textContent='';
+s.logs.forEach(function(e){var c=cls(e.text);if(lf!=='all'&&(lf==='alerts'?!c:c))return;if(q&&(e.text+(e.name||'')).toLowerCase().indexOf(q)<0)return;var d=el('div',c);d.appendChild(el('span','ts',e.t+' '));d.appendChild(document.createTextNode((e.name&&$('viewall').checked?'['+e.name+'] ':'')+e.text));lg.appendChild(d)});if(stick)lg.scrollTop=lg.scrollHeight}
+function poll(){if(DEMO)return render(dstate($('viewall').checked?'all':'bot'));api('/api/state?bot='+encodeURIComponent(sel)+'&view='+($('viewall').checked?'all':'bot')).then(render).catch(function(e){$('st').textContent='offline';$('st').className='pill bad';toast(e.message)})}
+function drawHist(){var h=$('hist');h.textContent='';hist.forEach(function(x){var b=el('button','s',x);b.onclick=function(){$('cmd').value=x};h.appendChild(b)})}
+function drawQuick(){var q=$('quick');Q.forEach(function(g){q.appendChild(el('h3','',g[0]));var r=el('div','q');g[1].forEach(function(x){var b=el('button','',x[0]);b.onclick=function(){runAsk(x[1],x[2])};r.appendChild(b)});q.appendChild(r)})}
+function drawRef(){var q=$('cq').value.toLowerCase(),w=$('cref');w.textContent='';var last='';R.forEach(function(r){if(q&&(r.join(' ')).toLowerCase().indexOf(q)<0)return;if(r[0]!==last){w.appendChild(el('h3','',r[0]));last=r[0]}var d=el('div','cmdr');d.appendChild(el('b','',r[1]));d.appendChild(el('span','k',r[2]));d.onclick=function(){$('cmd').value=r[1].replace(/\s*\[[^\]]*\]/g,'').replace(/\|.*$/,'');showTab('ctrl');$('cmd').focus()};w.appendChild(d)})}
+function showTab(t){tab=t;document.querySelectorAll('section').forEach(function(s){s.classList.toggle('show',s.id==='t-'+t)});document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0)}
+[['dash','Dashboard'],['ctrl','Control'],['cfg','Config'],['log','Logs'],['cmds','Commands'],['set','Settings']].forEach(function(t){var b=el('button','',t[1]);b.dataset.t=t[0];b.onclick=function(){showTab(t[0])};$('tabs').appendChild(b)});
+[['all','All'],['alerts','Alerts'],['chat','Chat']].forEach(function(f){var b=el('button','s'+(f[0]==='all'?' p':''),f[1]);b.onclick=function(){lf=f[0];document.querySelectorAll('#lf button').forEach(function(x){x.classList.remove('p')});b.classList.add('p');if(lastS)drawLog(lastS)};$('lf').appendChild(b)});
+R.forEach(function(r){var o=document.createElement('option');o.value=r[1].replace(/\s*[\[<].*$/,'');$('cl').appendChild(o)});
+document.querySelectorAll('#tgt button').forEach(function(b){b.onclick=function(){target=b.dataset.v;document.querySelectorAll('#tgt button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+$('send').onclick=function(){run($('cmd').value);$('cmd').value=''};$('cmd').onkeydown=function(e){if(e.key==='Enter'){run($('cmd').value);$('cmd').value=''}else if(e.key==='ArrowUp'&&hist.length){$('cmd').value=hist[0]}};
+$('lq').oninput=function(){if(lastS)drawLog(lastS)};$('viewall').onchange=poll;$('cq').oninput=drawRef;
+$('b-call').onclick=function(){run('connect all',1)};$('b-dall').onclick=function(){var t=target;target='all';run('disconnect');target=t};
+$('b-del').onclick=function(){var n=Object.keys(ticked).filter(function(k){return ticked[k]});if(!n.length)return toast('Tick the bots to delete first.');
+ask('Delete '+n.length+' bot(s)?','This removes '+n.join(', ')+' and their saved settings. Press OK to confirm.',null,function(){var i=0,res=[];(function nx(){if(i>=n.length){ticked={};toast(res.join('\n'));poll();return}var k=n[i++];exec(sel,'remove '+k).then(function(t){res.push(t);nx()}).catch(function(e){toast(e.message)})})()})};
+$('theme').onclick=function(){var r=document.documentElement,c=r.getAttribute('data-theme');var n=c==='dark'?'light':'dark';r.setAttribute('data-theme',n);sv('mcTheme',n)};if(sv('mcTheme'))document.documentElement.setAttribute('data-theme',sv('mcTheme'));
+$('save').onclick=function(){var b=$('base').value.trim().replace(/\/+$/,''),t=$('tok').value.trim();if(b){BASE=b;sv('mcU',b)}if(t){T=t;sv('mcT',t)}if(T){DEMO=false;sv('mcDemo',null)}toast(DEMO?'Add a token to go live.':'Saved. Connecting...');poll()};
+$('demob').onclick=function(){DEMO=true;sv('mcDemo','1');toast('Demo mode on');poll()};
+$('forget').onclick=function(){sv('mcT',null);sv('mcU',null);sv('mcDemo',null);T='';DEMO=true;toast('Forgotten. Demo mode is on.');poll()};
+$('base').value=BASE;drawQuick();drawRef();drawHist();setInterval(poll,2500);poll();
+</script></body></html>
